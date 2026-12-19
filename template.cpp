@@ -57,9 +57,6 @@ using ar2 = array<ll, 2>;
 #define nall(a) a.begin(),a.end()
 #define rall(a) a.rbegin(),a.rend()
 
-#define chmax(x,y) x = max(x,y)
-#define chmin(x,y) x = min(x,y)
-
 #define pb push_back
 #define eb emplace_back
 #define em emplace
@@ -173,6 +170,16 @@ void vc_cin0(vc<T>& v, ll n) {
 template <class T>
 void vc_cin1(vc<T>& v, ll n) {
     rrep(i, n) cin >> v[i];
+}
+
+//chmin,chmax
+template<class T> bool chmax(T& a, const T& b) {
+    if (a < b) { a = b; return true; }
+    return false;
+}
+template<class T> bool chmin(T& a, const T& b) {
+    if (a > b) { a = b; return true; }
+    return false;
 }
 
 //----------------------------------------------
