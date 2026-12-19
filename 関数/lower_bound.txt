@@ -1,0 +1,80 @@
+
+lower_bound / upper_bound
+
+■ 用途
+ソート済みの配列や set / map から、条件を満たす最小の要素を高速に探す。
+  - lower_bound(x) : x 「以上」 (>= x) で最小の要素
+  - upper_bound(x) : x 「より大きい」 (> x) で最小の要素
+
+■ 計算量
+O(log N)
+※ set / map に std::lower_bound(nall(s), x) を使うと O(N) になるので注意。
+
+--------------------------------------------------
+■ 1. vector で使う場合（事前に sort 必須）
+--------------------------------------------------
+vl v = {1, 3, 5, 5, 7, 9};
+sort(nall(v)); // 必須
+
+// 基本検索
+auto it = lower_bound(nall(v), x);
+if (it != v.end()) {
+    ll val = *it;              // 値を取り出す
+    ll idx = it - v.begin();   // 0-index の位置
+}
+
+// よく使う個数カウント・インデックス取得
+ll less_cnt = lower_bound(nall(v), x) - v.begin(); // x 未満 (< x) の個数
+ll le_cnt   = upper_bound(nall(v), x) - v.begin(); // x 以下 (<= x) の個数
+ll ge_cnt   = v.end() - lower_bound(nall(v), x);   // x 以上 (>= x) の個数
+ll gt_cnt   = v.end() - upper_bound(nall(v), x);   // x より大きい (> x) の個数
+
+// [l, r]（l 以上 r 以下）の個数
+ll range_cnt = upper_bound(nall(v), r) - lower_bound(nall(v), l);
+
+// 値 x の個数
+ll x_cnt = upper_bound(nall(v), x) - lower_bound(nall(v), x);
+
+--------------------------------------------------
+■ 2. set / multiset で使う場合（メンバ関数を使う）
+--------------------------------------------------
+set<ll> s = {1, 3, 5, 7, 9};
+
+// 基本検索（必ず s.lower_bound(x) を使う）
+auto it = s.lower_bound(x);
+if (it != s.end()) {
+    ll val = *it; // x 以上で最小の値
+}
+
+// x 未満で最大の要素を取得（1つ前の要素）
+if (it != s.begin()) {
+    ll prev_val = *prev(it); // it 自体は動かさない
+}
+
+// ★おすすめ：番兵 (-INF, INF) を入れて場合分けを消すテク
+set<ll> s2 = {-INF, INF};
+// 要素を追加後...
+auto it2 = s2.lower_bound(pos);
+ll right_val = *it2;       // pos 以上で最小（存在しなければ INF）
+ll left_val  = *prev(it2); // pos 未満で最大（存在しなければ -INF）
+
+--------------------------------------------------
+■ 3. map で使う場合（キーで二分探索）
+--------------------------------------------------
+map<ll, ll> mp;
+auto it = mp.lower_bound(key);
+if (it != mp.end()) {
+    ll k = it->first;   // キー
+    ll v = it->second;  // 値
+}
+
+--------------------------------------------------
+■ よくあるミス・注意点
+--------------------------------------------------
+- vector で sort(nall(v)) を忘れる。
+- set / map で std::lower_bound(nall(s), x) と書いて TLE する。
+  -> 正しくは s.lower_bound(x) を使う。
+- 見つからないとき it == end() になる。そのまま *it すると RE。
+- it == begin() のときに prev(it) や --it すると RE。
+- --it は it 自身を書き換えてしまう。元の位置も使うなら prev(it) を使う。
+- set では it - s.begin()（インデックス計算）はできない。

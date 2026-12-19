@@ -17,3 +17,5 @@ multiset<ll> mst;
 //削除
 st.erase(n);    //nをすべて削除
 st.erase(st.find(n));    //nを一つだけ
+
+
