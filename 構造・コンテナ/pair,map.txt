@@ -1,0 +1,110 @@
+pair / map チートシート
+■ 用途
+- pair : 2つの値を1つにまとめて扱う（座標、{距離, 頂点}、{身長, 時刻} など）
+- map  : キーと値のペアを、キーの昇順を保ったまま管理する（頻度カウント、座標圧縮なしでの添え字管理）
+
+■ 計算量
+- pair : 作成・アクセス・比較 すべて O(1)
+- map  : 挿入・削除・検索・lower_bound すべて O(log N)
+
+--------------------------------------------------
+■ 1. pair の基本
+--------------------------------------------------
+pair<ll, ll> p = {10, 20};
+P p2 = {10, 20};          // テンプレートのエイリアス
+
+// アクセス
+ll a = p.first;           // 1つ目の値 (10)
+ll b = p.second;          // 2つ目の値 (20)
+
+// 構造化束縛（C++17~ 名前を付けられて読みやすい）
+auto [x, y] = p;
+
+// 配列（vector<pair<ll, ll>>）への追加
+vc<P> vp;
+vp.emplace_back(10, 20);  // {} 不要で少し速い
+vp.push_back({10, 20});
+
+// 末尾へのアクセス
+if (!vp.empty()) {
+    ll f = vp.back().first;
+    ll s = vp.back().second;
+}
+
+// ソート（デフォルトは first 昇順 → 同値なら second 昇順）
+sort(nall(vp));
+
+// second で二分探索（C++20/23 ranges::upper_bound / lower_bound の射影）
+// ※事前に second が昇順になっていること
+auto it = ranges::upper_bound(vp, T, {}, &P::second);
+if (it != vp.end()) {
+    ll ans = it->first;   // イテレータからは ->first / ->second
+}
+
+--------------------------------------------------
+■ 2. map の基本
+--------------------------------------------------
+map<ll, ll> mp;
+map<string, ll> cnt;
+
+// 追加・更新
+mp[key] = val;
+mp[key]++;                // 存在しなければ 0 で作られてから +1 される
+
+// 値を取り出す
+ll v = mp[key];
+
+// 存在確認（★ mp[key] で確認すると勝手に要素が増えるのでNG）
+if (mp.contains(key)) {   // C++20~ (C++17以前は mp.count(key))
+    cout << mp[key] << endl;
+}
+
+// 削除
+mp.erase(key);            // 存在しなくても安全
+
+// 全要素をキーの昇順でループ
+for (auto [k, val] : mp) {
+    cout << k << " " << val << endl;
+}
+
+// 最小キー・最大キーの取得
+if (!mp.empty()) {
+    auto min_it = mp.begin();     // 最小
+    auto max_it = prev(mp.end()); // 最大
+    cout << min_it->first << " " << max_it->first << endl;
+}
+
+--------------------------------------------------
+■ 3. map での lower_bound / upper_bound
+--------------------------------------------------
+// 必ずメンバ関数の mp.lower_bound(key) を使う
+auto it = mp.lower_bound(key);
+if (it != mp.end()) {
+    ll k = it->first;     // key 以上で最小のキー
+    ll v = it->second;    // その値
+}
+if (it != mp.begin()) {
+    auto pit = prev(it);
+    ll pk = pit->first;   // key 未満で最大のキー
+    ll pv = pit->second;  // その値
+}
+
+--------------------------------------------------
+■ よくあるミス・注意点
+--------------------------------------------------
+- 存在しないキーに対して if (mp[key] > 0) と書くと、値 0 のゴミ要素が勝手に追加される。
+  -> 存在確認は必ず mp.contains(key) または mp.count(key) を使う。
+- map に std::lower_bound(nall(mp), key) を使うと O(N) で TLE する。
+  -> 必ず mp.lower_bound(key) を使う。
+- unordered_map は AtCoder の撃墜ケースで最悪 O(N) になり TLE することがある。
+  -> 特に理由がなければ map を使う。
+- イテレータ it からは it.first ではなく it->first でアクセスする。
+- pair はデフォルトで first 優先で比較される。second で比べたいときは ranges の射影かラムダ式を使う。
+
+
+ペア型配列
+vector<vector<P>> vp(n);
+//配列の内容をすべて取り出しながら繰り返す
+rep(i,n) for(auto [a,b] : vp[i]){    //vpの内容をすべて順番に取り出す
+        //aやbを用いた処理
+        }
